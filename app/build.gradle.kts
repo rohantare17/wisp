@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -33,7 +35,7 @@ android {
     val keystoreProps = rootProject.file("keystore.properties")
     signingConfigs {
         if (keystoreProps.exists()) create("shared") {
-            val p = java.util.Properties().apply { keystoreProps.inputStream().use { load(it) } }
+            val p = Properties().apply { keystoreProps.inputStream().use { this.load(it) } }
             storeFile = file(p.getProperty("storeFile"))
             storePassword = p.getProperty("storePassword")
             keyAlias = p.getProperty("keyAlias")
