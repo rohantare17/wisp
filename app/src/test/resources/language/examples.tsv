@@ -1,0 +1,86 @@
+# Language test set. Columns (tab-separated):
+# source	question	type	charge	place_keywords	day	start	hours
+#  type: parking | charger | trip | food | do | charging_time   (what the main request is)
+#  charge: y = also wants to charge, n = must NOT charge, - = don't check
+#  place_keywords: comma list that must all appear in the understood place (case-insensitive); @me = near me (no place); - = don't check
+#  day: Mon..Sun, +0 today, +1 tomorrow, - = don't check
+#  start: HH:MM or -     hours: number or -   (stay length)
+real	Next week Tuesday I have a full day workshop at Utrecht Central Acme office, it's right across the train station. However I will be going there by car. I will be reaching at 8:30 till 7 o'clock, so give me the best possible place to park and charge.	parking	y	utrecht,acme	Tue	08:30	10.5
+real	On next week Thursday I need to go to Acme Amstelveen office which is near KPMG, but there is already a parking there and I don't charge there, so no, discard it. Next week Tuesday I have an offsite at Acme office in Haarlem.	parking	n	haarlem	Tue	-	-
+real	Park and Charge, the entire workday Monday, near Amsterdam, Acme headquarters, which is Amsterdam South	parking	y	acme,amsterdam	Mon	09:00	9
+real	where to cheap charge near Acme HQ Amsterdam	charger	y	acme,amsterdam	-	-	-
+real	Wednesday I need to go to Amsterdam, Zaud, Acme headquarters. Where do I charge for the whole day	charger	y	acme,amsterdam	Wed	09:00	9
+real	30 mins near Acme mathilde headqu. where can I park for free, some parkings are first 30 mins free	parking	n	acme,mathilde	-	-	0.5
+real	park near Mathildelaan Amsterdam, Wednesday 08:45 to 18:00	parking	-	mathilde,amsterdam	Wed	08:45	9.25
+real	Amsterdam zuid where to park economically for entire day and with cheapest charger	parking	y	amsterdam zuid	-	09:00	9
+real	free parking near Gelderlandplein	parking	n	gelderlandplein	-	-	-
+real	Cheapest charger near me	charger	y	@me	-	-	-
+real	Eat while I charge near me	food	-	@me	-	-	-
+real	Will I make it to innsbruck austria	trip	-	innsbruck	-	-	-
+real	Parkeren bij Woensel om 15 uur voor 1 uur	parking	n	woensel	-	15:00	1
+real	Park in Veldhoven tomorrow at 10 for 2 hours	parking	-	veldhoven	+1	10:00	2
+real	Indian restaurant near a free charger in Eindhoven	food	-	eindhoven	-	-	-
+real	Will I make it to Utrecht and back with 50%?	trip	-	utrecht	-	-	-
+real	Cheapest charger near Eindhoven train station	charger	y	eindhoven	-	-	-
+real	Park near Strijp-S for 2 hours	parking	-	strijp	-	-	2
+hand	so tomorrow I'm in Utrecht the whole day, um, near the Jaarbeurs, where do I park and can I charge there	parking	y	jaarbeurs	+1	09:00	9
+hand	friday afternoon meeting at the rijksmuseum from 2 till 5, park and charge	parking	y	rijksmuseum	Fri	14:00	3
+hand	I have a dentist appointment near Strijp S on Thursday at 10 for an hour, where to park	parking	n	strijp	Thu	10:00	1
+hand	tomorrow morning 9 to 12 near Eindhoven station, park, no need to charge	parking	n	eindhoven	+1	09:00	3
+hand	park near the high tech campus monday from 8:30 until 17:30 and charge if it's as cheap as home	parking	y	high tech campus	Mon	08:30	9
+hand	need to charge near Gelderlandplein on Saturday for about 2 hours	charger	y	gelderlandplein	Sat	-	2
+hand	where can I park for free near Veldhoven centrum tomorrow	parking	n	veldhoven	+1	-	-
+hand	going to Den Bosch on Wednesday, from half past nine to four, where to park	parking	n	bosch	Wed	09:30	6.5
+hand	next Monday workshop at the Zuidas, 9 to 6, park plus charge please	parking	y	zuidas	Mon	09:00	9
+hand	park and charge at Utrecht Centraal on Tuesday from 8:30 to 19:00	parking	y	utrecht	Tue	08:30	10.5
+hand	I'll be at the Philips Stadion on Sunday from 2 pm to 5 pm, where do I park	parking	n	philips stadion	Sun	14:00	3
+hand	charge my car near Strijp-S tonight for 3 hours	charger	y	strijp	-	-	3
+hand	is it worth charging near Acme HQ on Monday or should I charge at home	charger	y	acme	Mon	-	-
+hand	Thursday I'm at the Amstelveen office, I have parking there, so only tell me if charging is cheap	charger	y	amstelveen	Thu	-	-
+hand	where should I park near Haarlem station on Friday from 10 till 4	parking	n	haarlem	Fri	10:00	6
+hand	park near Vrijthof Maastricht saturday 11 to 3	parking	n	vrijthof	Sat	11:00	4
+hand	near Rotterdam Centraal, Monday 8 to 6, park and charge	parking	y	rotterdam	Mon	08:00	10
+hand	ehm tomorrow, Gelderlanplein, the whole day, parking	parking	n	gelderlan	+1	09:00	9
+hand	Utrecht Central tuesday eight thirty to seven pm parking and charging	parking	y	utrecht	Tue	08:30	10.5
+hand	park in Amsterdam South next Wednesday from 9 till 5	parking	n	amsterdam	Wed	09:00	8
+hand	Wednesday the Efteling with the kids, will I make it there and back with 60%	trip	-	efteling	Wed	-	-
+hand	drive to Munich on Friday, where do I need to charge	trip	-	munich	Fri	-	-
+hand	any fast chargers near Eindhoven airport	charger	y	eindhoven	-	-	-
+hand	where to eat Italian near Strijp-S while I charge	food	-	strijp	-	-	-
+hand	things to do near the Rijksmuseum while charging	do	-	rijksmuseum	-	-	-
+hand	how long to charge from 20 to 80 percent	charging_time	-	-	-	-	-
+hand	park near the Johan Cruijff Arena on Saturday evening from 7 to 11	parking	n	cruijff	Sat	19:00	4
+hand	I'm going to the Keukenhof on Sunday, park there from 10 to 3	parking	n	keukenhof	Sun	10:00	5
+hand	Monday I have to be at Acme Foppingadreef from 9 till 6, park and charge	parking	y	foppingadreef	Mon	09:00	9
+hand	park near my office tomorrow at 9	parking	n	work	+1	09:00	-
+hand	cheapest charger near home	charger	y	home	-	-	-
+hand	park near work all day Friday and charge	parking	y	work	Fri	09:00	9
+hand	next week Tuesday, uh, offsite in Haarlem, Acme office, I get there around 9 and leave at 5, where to park	parking	n	haarlem	Tue	09:00	8
+hand	Thursday Amstelveen, never mind, I have parking there. Friday Utrecht Centraal 10 to 4, park and charge	parking	y	utrecht	Fri	10:00	6
+hand	park near Utrecht Centraal Tuesday from 8:30, I leave at 7	parking	n	utrecht	Tue	08:30	10.5
+hand	charge near Gelderlandplein, no wait, near the Zuidas	charger	y	zuidas	-	-	-
+hand	I'm at the Jaarbeurs for an event on Saturday 10 to 6, I need to park, charging only if it's not expensive	parking	y	jaarbeurs	Sat	10:00	8
+hand	park near Stratumseind Friday night from 8 till midnight	parking	n	stratumseind	Fri	20:00	4
+hand	quick coffee near High Tech Campus, I have 30 minutes	food	-	high tech campus	-	-	0.5
+hand	tomorrow from 9 to 5 near Eindhoven Centraal I want to park and charge my car	parking	y	eindhoven	+1	09:00	8
+hand	park for 3 hours near the Van Gogh museum on sunday from 11	parking	n	van gogh	Sun	11:00	3
+hand	Saturday shopping in Den Bosch from 1 to 4, park	parking	n	bosch	Sat	13:00	3
+hand	charge near Veldhoven centre for an hour and a half	charger	y	veldhoven	-	-	1.5
+hand	I need parking near Schiphol from Monday morning, the whole day	parking	n	schiphol	Mon	09:00	9
+nl	morgen parkeren en laden bij Utrecht Centraal van half negen tot zeven uur	parking	y	utrecht	+1	08:30	10.5
+nl	waar kan ik gratis parkeren bij Gelderlandplein	parking	n	gelderlandplein	-	-	-
+nl	goedkoopste laadpaal bij station Eindhoven	charger	y	eindhoven	-	-	-
+nl	dinsdag de hele dag parkeren bij de Zuidas	parking	n	zuidas	Tue	09:00	9
+nl	parkeren bij Strijp-S op vrijdag van 10 tot 2	parking	n	strijp	Fri	10:00	4
+nl	waar laden bij de Jaarbeurs zaterdag	charger	y	jaarbeurs	Sat	-	-
+nl	parkeren in Veldhoven centrum voor twee uur	parking	n	veldhoven	-	-	2
+nl	maandag werkdag bij Acme hoofdkantoor, parkeren en laden	parking	y	acme	Mon	09:00	9
+mix	morgen Utrecht Centraal, 8:30 tot 19:00, park and charge	parking	y	utrecht	+1	08:30	10.5
+mix	park bij de Gelderlandplein woensdag from 9 to 5	parking	n	gelderlandplein	Wed	09:00	8
+mix	laden near Strijp-S voor 2 uur	charger	y	strijp	-	-	2
+voice	park and charge near Utrecht central a b n amro office tuesday eight thirty till seven	parking	y	utrecht	Tue	08:30	10.5
+voice	parking near gelder land plein all day wednesday	parking	n	gelder	Wed	09:00	9
+voice	cheapest charger near eindhoven one station	charger	y	eindhoven	-	-	-
+voice	park near strip s for two hours	parking	n	strip	-	-	2
+voice	where do I park near zuid as monday 9 to 5	parking	n	zuid	Mon	09:00	8
+real	next week Wednesday I have dinner at indian tapas Eindhoven	parking	-	indian tapas,eindhoven	Wed	18:30	2.5

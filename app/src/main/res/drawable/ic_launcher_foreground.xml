@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wisp: a parking P with a lightning bolt inside its bowl ("the P with a brain"). Drawn inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M41.7,32.6 L46.6,32.6 Q49.1,32.6 49.1,35.1 L49.1,74.7 Q49.1,77.2 46.6,77.2 L41.7,77.2 Q39.2,77.2 39.2,74.7 L39.2,35.1 Q39.2,32.6 41.7,32.6 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M44.1,32.6 L60.6,32.6 A14,14 0 0,1 60.6,60.6 L44.1,60.6 Z" />
+    <path android:fillColor="#1D9E75"
+        android:pathData="M57.3,38.3 L50.7,48.2 L55.65,48.2 L52.35,55.65 L61.4,44.9 L56.5,44.9 Z" />
+</vector>

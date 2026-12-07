@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Wisp</string>
+    <string name="charger_name">Your charger</string>
+    <string name="widget_desc">Live availability of your main charger</string>
+</resources>

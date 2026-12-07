@@ -1,0 +1,6 @@
+<resources>
+    <color name="text_secondary">#A9ABCC</color>
+    <!-- Must be colour resources, not raw hex in the theme: BottomNavigationView crashes on a raw value. -->
+    <color name="text_secondary_aurora">#A9B6D3</color>
+    <color name="text_secondary_winter">#C4DACE</color>
+</resources>

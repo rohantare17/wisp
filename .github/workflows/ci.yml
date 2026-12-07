@@ -1,0 +1,28 @@
+name: Build and test
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-4.14.1
+      - name: Fetch whisper.cpp (on-device speech recognition)
+        run: |
+          git clone --depth 1 --branch v1.8.7 https://github.com/ggml-org/whisper.cpp third_party/whisper.cpp
+          echo "NDK_VERSION=$(basename "$ANDROID_NDK_LATEST_HOME")" >> "$GITHUB_ENV"
+      - name: Code size guard (no source file over 1,000 lines)
+        run: |
+          big=$(find app/src/main/java -name '*.kt' -exec wc -l {} + | awk '$2 != "total" && $1 > 1000')
+          if [ -n "$big" ]; then echo "$big"; exit 1; fi
+      - name: Unit tests
+        run: chmod +x gradlew && ./gradlew testDebugUnitTest
+      - name: Build the app
+        run: ./gradlew assembleDebug
