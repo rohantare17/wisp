@@ -174,6 +174,9 @@ class MainActivity : AppCompatActivity() {
     internal lateinit var parkBalanceLabel: TextView
     internal lateinit var parkPicks: LinearLayout
     internal lateinit var parkAllLabel: TextView
+    /** Go's New view (walk ladder), made once; see GoLadder.kt. */
+    internal var ladderCompose: androidx.compose.ui.platform.ComposeView? = null
+    internal val ladderInput = androidx.compose.runtime.mutableStateOf<LadderInput?>(null)
 
     internal lateinit var nav: BottomNavigationView
 

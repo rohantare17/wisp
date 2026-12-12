@@ -26,3 +26,9 @@ jobs:
         run: chmod +x gradlew && ./gradlew testDebugUnitTest
       - name: Build the app
         run: ./gradlew assembleDebug
+      - name: Keep the APK (download it from this run's page)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wisp-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14

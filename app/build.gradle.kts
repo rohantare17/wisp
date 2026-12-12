@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.rohantare17.wisp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 83
-        versionName = "13.0"
+        versionCode = 84
+        versionName = "13.1"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
     // On-device speech recognition (whisper.cpp), compiled from source in CI.
@@ -91,6 +91,8 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     // Reads the text on a photo of a parking sign, on the phone (bundled model: no account, nothing uploaded).
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    // The Go map (12 Dec 2026): MapLibre draws free OpenFreeMap vector tiles on the GPU; no key, no account.
+    implementation("org.maplibre.gl:android-sdk:13.7.1")
     testImplementation("junit:junit:4.13.2")
     // Real org.json on the test classpath (Android's is a stub there), so the live test can parse map answers.
     testImplementation("org.json:json:20240303")

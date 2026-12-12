@@ -16,6 +16,10 @@ class ParkRow(
     /** Walking metres along real paths (routed), or the straight-line estimate when the router was unreachable. */
     val walkM: Double = Walking.fromOrigin(lat, lon, distanceM),
     val walkRouted: Boolean = Walking.isRouted(lat, lon),
+    /** Charger plans only: the parking part, charging minus the same energy at home (negative = cheaper), kWh added. */
+    val parkCost: Double? = null,
+    val chargeDelta: Double? = null,
+    val kwh: Double? = null,
 ) {
     /** What you pay to park here (0 when free), null when unknown. */
     val price: Double? get() = if (free) 0.0 else cost
@@ -301,6 +305,7 @@ object ParkOptions {
                 sortCost = o.total!! - o.kwh * home,
                 pill = "${ParkCharge.money(o.total!!)} park+charge",
                 walkM = o.walkM, walkRouted = Walking.routed(center.lat, center.lon, o.station.lat, o.station.lon) != null,
+                parkCost = o.parkCost, chargeDelta = o.chargeCost!! - o.kwh * home, kwh = o.kwh,
             )
         }
     }

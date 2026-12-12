@@ -59,6 +59,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.rohantare17.wisp.GoView
+import io.github.rohantare17.wisp.GoViewSwitch
 import io.github.rohantare17.wisp.Notifier
 import io.github.rohantare17.wisp.ParkOptions
 import io.github.rohantare17.wisp.ParkRow
@@ -113,6 +115,8 @@ fun GoContent(state: GoUiState, actions: GoActions) {
     val focus = LocalFocusManager.current
     var dialog by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showAll by rememberSaveable(state.center) { mutableStateOf(false) }
+    val ctx = LocalContext.current
+    var isNew by rememberSaveable { mutableStateOf(GoView.isNew(ctx)) }
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth().testTag("screen_Go"),
@@ -144,6 +148,12 @@ fun GoContent(state: GoUiState, actions: GoActions) {
         if (state.steps.isNotEmpty() && state.busy) item { Checklist(state.steps) }
         state.status?.let { s -> item { Text(s, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("go_status")) } }
         items(state.warnings) { w -> Text(w, color = Color(0xFFFFC857), style = MaterialTheme.typography.bodySmall) }
+        val center = state.center
+        if (center != null && (state.picks.isNotEmpty() || state.others.isNotEmpty()))
+            item { GoViewSwitch(isNew) { isNew = it; GoView.setNew(ctx, it) } }
+        if (isNew && center != null && state.others.isNotEmpty()) item {
+            LadderView(center, state.others, hoursLabel(state.hours), state.balance, onDetails = { r -> dialog = r.name to r.dialog })
+        } else {
         state.best?.let { b -> item { BestPlanCard(b) { dialog = "Why this plan" to b.details } } }
         items(state.picks) { p ->
             OptionCard(p.row, badge = p.labels.joinToString(" · "), extra = p.trade, highlight = p.isBest && state.best == null) { dialog = p.row.name to p.row.dialog }
@@ -167,6 +177,7 @@ fun GoContent(state: GoUiState, actions: GoActions) {
             if (!showAll && state.others.size > 2) item {
                 TextButton(onClick = { showAll = true }, modifier = Modifier.testTag("go_show_all")) { Text("Show all ${state.others.size} options ▾") }
             }
+        }
         }
         item { Spacer(Modifier.height(24.dp)) }
     }

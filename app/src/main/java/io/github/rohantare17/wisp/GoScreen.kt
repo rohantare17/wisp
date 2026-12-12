@@ -258,7 +258,7 @@ internal fun MainActivity.simplifyGo() {
     fun chip(click: () -> Unit) = Chip(this).apply { setOnClickListener { haptic(it, light = true); click() } }
     goChipWhen = chip { pickGoWhen() }; goChipHours = chip { pickGoHours() }; goChipBattery = chip { pickGoBattery() }
     row.addView(goChipWhen); row.addView(goChipHours); row.addView(goChipBattery)
-    val modes = ChipGroup(this).apply { isSingleSelection = true; isSelectionRequired = true }
+    val modes = ChipGroup(this).apply { isSingleSelection = true; isSelectionRequired = true; tag = "goModes" }
     val v0 = parkBalance.value
     listOf(ParkCharge.Mode.CHEAPEST to 0f, ParkCharge.Mode.BALANCED to 50f, ParkCharge.Mode.LEAST_WALK to 100f).forEach { (m, bal) ->
         modes.addView(Chip(this).apply {
@@ -537,6 +537,9 @@ internal fun MainActivity.renderPark() {
             if (garagesFailed && officialFailed == null) append("\n⚠ Official garage prices didn't load: garages may be missing or show community prices.")
             officialFailed?.let { append("\n⚠ The official parking register didn't answer ($it). These are community prices only and may be wrong. Check your VPN or connection, or download your cities in Settings → Offline cities.") }
         }
+
+    // ---- New view: the walk ladder with the map (GoLadder.kt); Classic continues below
+    if (renderLadder(center, all, hours)) return
 
     // ---- Three picks: best balance, cheapest, closest
     // Picks only from spots we can vouch for: official data, or a community spot with a name or a size,
