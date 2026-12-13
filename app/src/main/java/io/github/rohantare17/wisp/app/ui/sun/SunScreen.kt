@@ -15,8 +15,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +28,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.WbCloudy
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,9 +38,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,9 +60,13 @@ import io.github.rohantare17.wisp.app.sun.Load
 import io.github.rohantare17.wisp.app.sun.PlannedLoad
 import io.github.rohantare17.wisp.app.sun.Strength
 import io.github.rohantare17.wisp.app.sun.SunNudges
+import io.github.rohantare17.wisp.app.sun.SunSeason
 import io.github.rohantare17.wisp.app.sun.eur
 import io.github.rohantare17.wisp.app.ui.theme.LocalPalette
 import java.time.LocalDate
+import java.time.Month
+import java.time.format.TextStyle
+import java.util.Locale
 
 /** What the Energy tab can ask for. The screen only draws [SunUiState] and sends these. */
 interface SunActions {
@@ -137,17 +142,16 @@ private fun SetupPrompt(a: SunActions) {
 private fun Days(s: SunUiState, a: SunActions) {
     val day = s.day ?: return
     val pal = LocalPalette.current
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        s.days.forEachIndexed { i, d ->
-            SegmentedButton(selected = i == s.selected, onClick = { a.select(i) }, shape = SegmentedButtonDefaults.itemShape(i, s.days.size),
-                modifier = Modifier.testTag("sun_day_$i")) { Text(d.label) }
-        }
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        itemsIndexed(s.days) { i, d -> DayChip(d, i == s.selected, Color(pal.accent3)) { a.select(i) } }
     }
     Hero(day, if (s.selected == 0) s.nowHour else null, Color(pal.accent3))
     if (s.tomorrowWorthIt) PlanBanner(s, a)
     val v = day.verdict
-    if (v.strength == Strength.DARK) DarkDay(day.label)
-    else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (v.strength == Strength.DARK) {
+        DarkDay(day.label)
+        if (s.showSeason) s.season?.let { SeasonCard(it, s.month, Color(pal.accent3)) }
+    } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(if (v.strength == Strength.STRONG) "Biggest savings first" else "Worth it ${day.label.lowercase()}",
             style = MaterialTheme.typography.titleSmall)
         day.loads.forEach { LoadRow(v.day.date, it, a) }
@@ -179,7 +183,7 @@ private fun Hero(day: SunDayUi, nowHour: Double?, sun: Color) {
                             Strength.DARK -> "Grey day"
                         }, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text(SunNudges.windowText(d)?.replace("–", " – ") ?: "Skip today", fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                    Text(SunNudges.windowText(d)?.replace("–", " – ") ?: "Skip ${dayWord(day.label)}", fontSize = 34.sp, fontWeight = FontWeight.Bold)
                 }
             }
             SunArc(v, sunAt, sun, MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.outline)
@@ -257,3 +261,60 @@ private fun DarkDay(label: String) {
         }
     }
 }
+
+/** "today", "tomorrow" or the day's short name. */
+private fun dayWord(label: String) = if (label == "Today" || label == "Tomorrow") label.lowercase() else label
+
+/** One day in the 7-day strip: its name, a sun or cloud, and what it saves. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DayChip(d: SunDayUi, selected: Boolean, sun: Color, onClick: () -> Unit) {
+    val v = d.verdict
+    val worth = SunNudges.worthIt(v)
+    Surface(onClick = onClick, shape = RoundedCornerShape(14.dp),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.testTag("sun_day_${d.label}")) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(d.label, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+            Icon(when (v.strength) { Strength.STRONG -> Icons.Filled.WbSunny; Strength.CLOUDY -> Icons.Filled.WbCloudy; Strength.DARK -> Icons.Filled.Cloud },
+                null, Modifier.size(22.dp), tint = if (worth) sun else MaterialTheme.colorScheme.outline)
+            Text(if (worth) eur(v.total) else "–", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * Shown when none of the next days is worth it (winter): when sun season starts here and what it's worth per month,
+ * from long-term averages. Gives the tab a purpose in December instead of seven grey days.
+ */
+@Composable
+private fun SeasonCard(o: SunSeason.Outlook, now: Month, sun: Color) {
+    val start = o.seasonStart(now)
+    val peak = o.best
+    val max = peak.eur.coerceAtLeast(1.0)
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(16.dp), modifier = Modifier.testTag("sun_season")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(when {
+                o.inSeason(now) -> "It's sun season: watch the coming days"
+                start != null -> "Sun season starts in ${start.label(TextStyle.FULL)}"
+                else -> "Little sun to use here, even in summer"
+            }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth().height(64.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+                o.months.forEach { m ->
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.fillMaxWidth().height((44 * (m.eur / max)).coerceAtLeast(2.0).dp)
+                            .background(if (m.month == now) MaterialTheme.colorScheme.primary
+                                else if (m.eur >= SunSeason.SEASON_EUR) sun else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(3.dp)))
+                        Text(m.month.label(TextStyle.NARROW), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Text("Up to about ${eur(peak.eur).removeSuffix(".00")} a month in ${peak.month.label(TextStyle.FULL)} for a typical home with these loads. " +
+                "Long-term averages from the EU's PVGIS.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private fun Month.label(style: TextStyle) = getDisplayName(style, Locale.ENGLISH)

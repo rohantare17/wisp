@@ -13,6 +13,7 @@ import io.github.rohantare17.wisp.app.sun.PlannedLoad
 import io.github.rohantare17.wisp.app.sun.SunDevices
 import io.github.rohantare17.wisp.app.sun.SunNudges
 import io.github.rohantare17.wisp.app.sun.SunPlanner
+import io.github.rohantare17.wisp.app.sun.SunSeason
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,7 @@ import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
 import javax.inject.Inject
@@ -46,10 +48,14 @@ data class SunUiState(
     /** Hours since midnight now, to put the sun where it is (today only). */
     val nowHour: Double = 12.0,
     val message: String? = null,
+    /** What your own sun is worth per month here; shown when none of the next days is worth it. */
+    val season: SunSeason.Outlook? = null,
+    val month: Month = Month.JANUARY,
 ) {
     val day get() = days.getOrNull(selected)
     val tomorrow get() = days.getOrNull(1)
     val tomorrowWorthIt get() = tomorrow?.verdict?.let(SunNudges::worthIt) == true
+    val showSeason get() = season != null && days.isNotEmpty() && days.none { SunNudges.worthIt(it.verdict) }
 }
 
 @HiltViewModel
@@ -84,13 +90,18 @@ class SunViewModel @Inject constructor(
     fun refresh() {
         val s = setup ?: return
         load?.cancel()
-        _state.update { it.copy(loading = true, error = null, needsSetup = false, place = s.placeLabel) }
+        _state.update { it.copy(loading = true, error = null, needsSetup = false, place = s.placeLabel, month = LocalDate.now(clock).month) }
+        viewModelScope.launch {
+            // Optional extra: if PVGIS can't be reached, the season card simply doesn't show.
+            val months = (forecast.monthly(s.lat, s.lon, s.facing) as? Outcome.Ok)?.value
+            _state.update { it.copy(season = months?.let { m -> SunSeason.outlook(m, s.loads) }) }
+        }
         load = viewModelScope.launch {
             when (val r = forecast.forecast(s.lat, s.lon, s.facing)) {
                 is Outcome.Failed -> _state.update { it.copy(loading = false, error = "Couldn't get the sun forecast. Try again in a minute.") }
                 is Outcome.Ok -> {
                     val today = LocalDate.now(clock)
-                    verdicts = r.value.filter { !it.date.isBefore(today) }.take(3).map { SunPlanner.verdict(it, s.loads) }
+                    verdicts = r.value.filter { !it.date.isBefore(today) }.take(7).map { SunPlanner.verdict(it, s.loads) }
                     devices.startChecks()
                     _state.update { it.copy(loading = false) }
                     derive()

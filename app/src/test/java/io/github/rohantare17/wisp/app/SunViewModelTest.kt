@@ -43,6 +43,9 @@ class SunViewModelTest {
     class FakeForecast(var days: List<SunDay>) : SunForecastRepository {
         var fail = false
         override suspend fun forecast(lat: Double, lon: Double, facing: Facing) = if (fail) Outcome.Failed("down") else Outcome.Ok(days)
+        // Eindhoven-like averages for 4 kWp: almost nothing in winter, plenty in summer.
+        override suspend fun monthly(lat: Double, lon: Double, facing: Facing): Outcome<List<Double>> =
+            Outcome.Ok(listOf(110.0, 180.0, 320.0, 450.0, 520.0, 520.0, 520.0, 460.0, 350.0, 240.0, 130.0, 90.0))
     }
 
     class FakeSettings(setup: SunSetup?) : SunSettingsRepository {
@@ -89,7 +92,7 @@ class SunViewModelTest {
         val vm = SunViewModel(FakeForecast(days), FakeSettings(home), devices, clock)
         advanceUntilIdle()
         val s = vm.state.value
-        assertEquals(listOf("Today", "Tomorrow", "Mon"), s.days.map { it.label })
+        assertEquals(listOf("Today", "Tomorrow", "Mon"), s.days.map { it.label })   // up to 7, as many as the forecast has
         assertEquals(listOf(Strength.CLOUDY, Strength.STRONG, Strength.DARK), s.days.map { it.verdict.strength })
         assertTrue(s.tomorrowWorthIt)
         assertEquals("Car app", s.days[1].loads.first { it.planned.load == Load.CAR }.appLabel)
@@ -115,6 +118,18 @@ class SunViewModelTest {
         assertTrue(vm.state.value.plannedTomorrow)
         vm.unplanTomorrow(); advanceUntilIdle()
         assertFalse(vm.state.value.plannedTomorrow)
+    }
+
+    @Test fun all_grey_shows_the_season() = runTest {
+        val grey = (0L until 7L).map { SunDays.day(90.0, cloud = 100, date = today.plusDays(it)) }
+        val vm = SunViewModel(FakeForecast(grey), FakeSettings(home), FakeDevices(), clock)
+        advanceUntilIdle()
+        assertEquals(7, vm.state.value.days.size)
+        assertTrue(vm.state.value.showSeason)
+        // Not when a good day is coming.
+        val vm2 = SunViewModel(FakeForecast(days), FakeSettings(home), FakeDevices(), clock)
+        advanceUntilIdle()
+        assertFalse(vm2.state.value.showSeason)
     }
 
     @Test fun forecast_down_says_so() = runTest {
