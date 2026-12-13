@@ -64,6 +64,7 @@ class SunViewModel @Inject constructor(
     val state: StateFlow<SunUiState> = _state.asStateFlow()
 
     private var setup: SunSetup? = null
+    private var setupRead = false
     private var verdicts: List<DayVerdict> = emptyList()
     private var done: Set<String> = emptySet()
     private var load: Job? = null
@@ -72,7 +73,7 @@ class SunViewModel @Inject constructor(
         viewModelScope.launch {
             combine(settings.setup, settings.done) { s, d -> s to d }.collect { (s, d) ->
                 done = d
-                if (s != setup) { setup = s; if (s == null) showSetup() else refresh() } else derive()
+                if (!setupRead || s != setup) { setupRead = true; setup = s; if (s == null) showSetup() else refresh() } else derive()
             }
         }
     }
