@@ -22,10 +22,11 @@ object SunSeason {
     /** Below this a month isn't "sun season". */
     const val SEASON_EUR = 10.0
 
-    data class MonthValue(val month: Month, val eur: Double)
+    /** [kwh]: production that month; breaks ties when several months reach the same ceiling. */
+    data class MonthValue(val month: Month, val eur: Double, val kwh: Double)
 
     data class Outlook(val months: List<MonthValue>) {
-        val best get() = months.maxBy { it.eur }
+        val best get() = months.maxWith(compareBy<MonthValue>({ it.eur }, { it.kwh }))
         /** The first month from [from] onwards (wrapping into next year) that is sun season, or null if none is. */
         fun seasonStart(from: Month): Month? = (0 until 12).map { from.plus(it.toLong()) }.firstOrNull { m -> months[m.ordinal].eur >= SEASON_EUR }
         fun inSeason(m: Month) = months[m.ordinal].eur >= SEASON_EUR
@@ -38,7 +39,7 @@ object SunSeason {
         return Outlook(Month.entries.map { m ->
             val days = YearMonth.of(year, m).lengthOfMonth()
             val surplus = max(0.0, monthlyKwh[m.ordinal] - a.baseLoadKw * PRODUCING_HOURS[m.ordinal] * days)
-            MonthValue(m, Math.round(min(surplus, shiftable) * a.valuePerKwh).toDouble())   // whole euros: it's an outlook
+            MonthValue(m, Math.round(min(surplus, shiftable) * a.valuePerKwh).toDouble(), monthlyKwh[m.ordinal])   // whole euros: it's an outlook
         })
     }
 }
