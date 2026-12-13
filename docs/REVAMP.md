@@ -21,7 +21,8 @@ replaces it only when it does everything the old one does. No big-bang switch; e
 
 ## Tabs (decided 6 Dec 2026)
 
-**Go** (start screen) · **Ask** · **My chargers** · **Trip**, with Settings in the top bar. Home's useful part (Home charger
+**Go** (start screen) · **Ask** · **My chargers** · **Energy** · **Trip**, with Settings in the top bar. Energy ("Use your
+sun first", added 13 Dec 2026, see [SUN.md](SUN.md)) is new in the new app only. Home's useful part (Home charger
 and favourites, live status, alerts, charging session) became My chargers; Cost folded into Go's verdict and each
 charger's price; the greeting and "Arrive smart!" sit at the top of Go. The widget and Quick Settings tile keep showing
 Home charger.

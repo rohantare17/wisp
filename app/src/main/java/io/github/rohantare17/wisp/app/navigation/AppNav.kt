@@ -12,6 +12,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -26,6 +27,9 @@ import androidx.navigation.compose.rememberNavController
 import io.github.rohantare17.wisp.app.ui.go.GoRouteScreen
 import io.github.rohantare17.wisp.app.ui.theme.WispLogo
 import io.github.rohantare17.wisp.app.ui.placeholder.PlaceholderScreen
+import io.github.rohantare17.wisp.app.ui.sun.PlanRouteScreen
+import io.github.rohantare17.wisp.app.ui.sun.SunRouteScreen
+import io.github.rohantare17.wisp.app.ui.sun.SunSetupRouteScreen
 
 /**
  * The new app's shell: top bar with Settings, bottom bar with tabs. Standard tab behaviour: switching tabs keeps
@@ -39,7 +43,10 @@ fun AppNav(
     openOldApp: () -> Unit = {},
     /** The Go screen; tests hand in one without Hilt. */
     goScreen: @Composable () -> Unit = { GoRouteScreen() },
+    /** Open on this tab instead of Go, e.g. from an Energy notification. */
+    startTab: Tab? = null,
 ) {
+    LaunchedEffect(startTab) { startTab?.let { nav.navigate(it.route) { launchSingleTop = true } } }
     val entry by nav.currentBackStackEntryAsState()
     val dest = entry?.destination
     Scaffold(
@@ -78,6 +85,9 @@ fun AppNav(
             composable<GoRoute> { goScreen() }
             composable<ChatRoute> { PlaceholderScreen("Ask", "Ask in plain English or Dutch", phase = 3, openOldApp) }
             composable<ChargersRoute> { PlaceholderScreen("My chargers", "Your main charger and favourites: live status, alerts, charging session, prices", phase = 4, openOldApp) }
+            composable<SunRoute> { SunRouteScreen(onPlan = { nav.navigate(SunPlanRoute) }, onSetup = { nav.navigate(SunSetupRoute) }) }
+            composable<SunPlanRoute> { PlanRouteScreen() }
+            composable<SunSetupRoute> { SunSetupRouteScreen(done = { nav.popBackStack() }) }
             composable<TripRoute> { PlaceholderScreen("Trip", "Charging stops on longer trips", phase = 4, openOldApp) }
             composable<SettingsRoute> { PlaceholderScreen("Settings", "Offline cities, your car, home price, themes", phase = 5, openOldApp) }
         }

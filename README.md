@@ -21,6 +21,7 @@ Free, no account, no ads, no tracking. Your searches, places and voice stay on y
 - **Go:** one box for where you're going. Street zones and garages with the tariff for *your* time, probably-free streets, real walking routes, your battery and the weather, combined into one ⭐ best plan, plus the cheapest and the closest option.
 - **Ask:** questions in plain English or Dutch, by text or voice: *"cheapest charger near Utrecht Centraal"*, *"where can I eat while I charge?"*
 - **Charge or not:** every plan compares charging there (kWh, start fee, the extra parking) with the same energy at home, and says *charge here* or *charge at home*.
+- **Energy (new app, beta): use your sun first.** Net metering ends on 1 January 2027: power you send to the grid earns almost nothing. Wisp reads the sun forecast for your town and tells you the best hours to charge the car, heat water and run appliances, plans tomorrow the evening before, and opens the app you already use. No account, no bill, no address. See [docs/SUN.md](docs/SUN.md).
 - **My chargers:** live status of your favourite chargers, an alert when one frees up, a widget and a quick-settings tile.
 - **Voice for expats:** speak English with Dutch place names, in any accent. Speech runs on OpenAI's open Whisper model, offline on the phone.
 - **Offline cities:** a city's parking rules kept on the phone, so answers come instantly and still work when the register can't be reached.
